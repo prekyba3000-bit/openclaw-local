@@ -94,8 +94,8 @@ else
     fi
 fi
 
-# Gateway process check
-if pgrep -f "openclaw.*gateway\|openclaw-gatewa" >/dev/null 2>&1; then
+# Gateway process check — OpenClaw gateway may run under node with various names
+if pgrep -f "openclaw" >/dev/null 2>&1 || ss -tlnp 2>/dev/null | grep -q ":${GATEWAY_PORT}"; then
     out " OK " "Gateway process: running"
 else
     fail "Gateway process: not found (openclaw gateway --force)"
@@ -132,7 +132,7 @@ else
 fi
 
 # --- 5. Model endpoint reachability ---
-model_resp=$(curl -sf --connect-timeout 10 -X POST "$PROXY_URL/../chat/completions" \
+model_resp=$(curl -sf --connect-timeout 10 -X POST "http://127.0.0.1:5001/v1/chat/completions" \
     -H "Content-Type: application/json" \
     -H "Authorization: Bearer $(grep -o '"apiKey"[[:space:]]*:[[:space:]]*"[^"]*"' ~/openclaw/openclaw.json 2>/dev/null | head -1 | sed 's/.*"apiKey"[[:space:]]*:[[:space:]]*"\([^"]*\)"/\1/')" \
     -d '{
