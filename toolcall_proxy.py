@@ -548,9 +548,24 @@ def proxy(subpath):
         try:
             body_json = json.loads(body)
             was_streaming = body_json.get("stream", False)
-            # Log if tools are being sent
+            # Log tools presence
             if "tools" in body_json:
                 log(f"Request includes {len(body_json['tools'])} tool definition(s)")
+            else:
+                log("Request has NO tool definitions")
+            # Log message count and roles
+            msgs = body_json.get("messages", [])
+            roles = [m.get("role", "?") for m in msgs if isinstance(m, dict)]
+            log(f"Messages: {len(msgs)} [{', '.join(roles)}]")
+            # Dump request for debugging if env var set
+            if os.environ.get("PROXY_DUMP_REQUEST"):
+                dump_path = f"/tmp/request_{int(time.time())}.json"
+                try:
+                    with open(dump_path, "w") as f:
+                        json.dump(body_json, f, indent=2, ensure_ascii=False)
+                    log(f"PROXY_DUMP_REQUEST: wrote {dump_path}")
+                except OSError as e:
+                    log(f"PROXY_DUMP_REQUEST: failed: {e}")
         except json.JSONDecodeError:
             pass
 
