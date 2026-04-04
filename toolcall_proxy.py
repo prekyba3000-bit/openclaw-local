@@ -14,13 +14,19 @@ Usage:
     python3 toolcall_proxy.py
     # Listens on http://127.0.0.1:5001
     # Point OpenClaw baseUrl to http://127.0.0.1:5001/v1
+
+    Optional fixture dumps (each tool-result follow-up while set):
+        PROXY_DUMP_FOLLOWUP=1 python3 toolcall_proxy.py
+    Writes /tmp/followup_<unix_ts>.json; unset after capturing a good run.
 """
 
 import difflib
 import json
+import os
 import re
-import uuid
 import sys
+import time
+import uuid
 from flask import Flask, request, Response
 import requests as http_requests
 
@@ -279,6 +285,24 @@ def maybe_rewrite_request_for_tool_followup(body_json):
         "Follow-up request: messages JSON length %d chars (~%.1f KiB), message_count=%d"
         % (payload_len, payload_len / 1024.0, len(out_msgs))
     )
+    if os.environ.get("PROXY_DUMP_FOLLOWUP"):
+        dump_path = "/tmp/followup_%d.json" % int(time.time())
+        try:
+            with open(dump_path, "w", encoding="utf-8") as df:
+                json.dump(
+                    {
+                        "messages": out_msgs,
+                        "size_chars": payload_len,
+                        "message_count": len(out_msgs),
+                        "tools_stripped": True,
+                    },
+                    df,
+                    indent=2,
+                    ensure_ascii=False,
+                )
+            log("PROXY_DUMP_FOLLOWUP: wrote %s" % dump_path)
+        except OSError as e:
+            log("PROXY_DUMP_FOLLOWUP: failed to write %s: %s" % (dump_path, e))
     body_json.pop("tools", None)
     body_json.pop("tool_choice", None)
     log(
