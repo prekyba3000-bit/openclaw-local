@@ -138,3 +138,17 @@ docs/superpowers
 
 # Deprecated changelog fragment workflow
 changelog/fragments/
+
+# Runtime logs (never commit)
+proxy.log
+*.log
+
+# Config backups (never commit)
+openclaw.json.bak*
+openclaw-minimal.json
+
+# Disabled files
+*.disabled
+
+# Orphaned identity files (use agents/*/IDENTITY.md instead)
+IDENTITY_*.md

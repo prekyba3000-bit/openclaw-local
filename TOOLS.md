@@ -1,40 +1,18 @@
-# TOOLS.md - Local Notes
+# Local Environment
 
-Skills define _how_ tools work. This file is for _your_ specifics — the stuff that's unique to your setup.
+## SSH Hosts
 
-## What Goes Here
+- **carlos** → `root@10.42.0.235` (Thinkpad, RF/SDR node)
+  - Key: `~/.ssh/id_ed25519`
+  - Hardware: HackRF One SDR, Wi-Fi adapter (wlp3s0)
 
-Things like:
+## Hardware
 
-- Camera names and locations
-- SSH hosts and aliases
-- Preferred voices for TTS
-- Speaker/room names
-- Device nicknames
-- Anything environment-specific
+- **HackRF One** — 1 MHz to 6.1 GHz SDR transceiver
+- **Wi-Fi adapter** — wlp3s0 (supports monitor mode)
 
-## Examples
+## Installed Tools (on Carlos)
 
-```markdown
-### Cameras
-
-- living-room → Main area, 180° wide angle
-- front-door → Entrance, motion-triggered
-
-### SSH
-
-- home-server → 192.168.1.100, user: admin
-
-### TTS
-
-- Preferred voice: "Nova" (warm, slightly British)
-- Default speaker: Kitchen HomePod
-```
-
-## Why Separate?
-
-Skills are shared. Your setup is yours. Keeping them apart means you can update skills without losing your notes, and share skills without leaking your infrastructure.
-
----
-
-Add whatever helps you do your job. This is your cheat sheet.
+- `aircrack-ng`, `iw`, `hcxdumptool`, `hcxtools`, `hashcat`
+- `hackrf`, `gnuradio`, `gqrx`
+- `libhackrf-dev`
