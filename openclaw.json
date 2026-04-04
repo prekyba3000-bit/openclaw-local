@@ -89,6 +89,11 @@
         "tools": {
           "elevated": {
             "enabled": true
+          },
+          "exec": {
+            "host": "node",
+            "security": "full",
+            "node": "thinkpad"
           }
         }
       }
