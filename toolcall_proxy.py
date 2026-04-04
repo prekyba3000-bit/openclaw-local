@@ -8,7 +8,9 @@ calls in the response into OpenAI-style tool_calls. On tool-result follow-up
 turns, rewrites messages to text-native shape, strips tools, appends a short
 system prompt to answer in plain text, and skips response-side text→tool conversion.
 
-Baseline for regressions: tag `proxy-hardened-v1` → `git diff proxy-hardened-v1 -- toolcall_proxy.py`
+CRITICAL FIX (2026-04-04): When OpenClaw sends stream=true, the proxy now returns
+the response in SSE format (text/event-stream) so OpenClaw can parse it. Previously
+it returned raw JSON which OpenClaw silently dropped.
 
 Usage:
     python3 toolcall_proxy.py
@@ -471,6 +473,56 @@ def transform_response(response_json, request_body=None, *, followup_text_only=F
     return response_json
 
 
+def non_streaming_to_sse(response_json):
+    """
+    Convert a non-streaming chat completion response into SSE (Server-Sent Events)
+    format that OpenClaw expects when it sends stream=true.
+    
+    This wraps the response as a single streamed chunk followed by [DONE].
+    """
+    # Convert the completion format to a streaming chunk format
+    chunk = {
+        "id": response_json.get("id", f"chatcmpl-{uuid.uuid4().hex[:12]}"),
+        "object": "chat.completion.chunk",
+        "created": response_json.get("created", int(time.time())),
+        "model": response_json.get("model", ""),
+        "choices": [],
+    }
+
+    for choice in response_json.get("choices", []):
+        message = choice.get("message", {})
+        delta = {}
+
+        # Include role in first chunk
+        delta["role"] = message.get("role", "assistant")
+
+        # Include content if present
+        content = message.get("content")
+        if content is not None:
+            delta["content"] = content
+
+        # Include tool_calls if present
+        tool_calls = message.get("tool_calls")
+        if tool_calls:
+            delta["tool_calls"] = tool_calls
+
+        chunk["choices"].append({
+            "index": choice.get("index", 0),
+            "delta": delta,
+            "finish_reason": choice.get("finish_reason"),
+        })
+
+    # Include usage if present
+    if "usage" in response_json:
+        chunk["usage"] = response_json["usage"]
+
+    # Format as SSE
+    sse_data = f"data: {json.dumps(chunk)}\n\n"
+    sse_data += "data: [DONE]\n\n"
+
+    return sse_data
+
+
 @app.route("/v1/<path:subpath>", methods=["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"])
 def proxy(subpath):
     """Forward all /v1/* requests to upstream, transform responses."""
@@ -486,16 +538,16 @@ def proxy(subpath):
     log(f"{request.method} /v1/{subpath}")
 
     followup_text_only = False
+    was_streaming = False
 
     # Check if this is a streaming request
-    is_streaming = False
     body = None
     body_json = None
     if request.data:
         body = request.data
         try:
             body_json = json.loads(body)
-            is_streaming = body_json.get("stream", False)
+            was_streaming = body_json.get("stream", False)
             # Log if tools are being sent
             if "tools" in body_json:
                 log(f"Request includes {len(body_json['tools'])} tool definition(s)")
@@ -506,9 +558,9 @@ def proxy(subpath):
         body_json, followup_text_only = maybe_rewrite_request_for_tool_followup(body_json)
         body = json.dumps(body_json).encode()
 
-    if is_streaming:
-        # For streaming, we need to buffer the full response, transform, then re-stream
-        # This is complex; for now, disable streaming and return a single response
+    if was_streaming:
+        # Convert to non-streaming for tool call interception, but remember
+        # to re-format the response as SSE before returning to OpenClaw
         log("Streaming detected - converting to non-streaming for tool call interception")
         try:
             if body_json is None:
@@ -543,11 +595,26 @@ def proxy(subpath):
                 body_json,
                 followup_text_only=followup_text_only,
             )
-            return Response(
-                json.dumps(transformed),
-                status=200,
-                content_type="application/json"
-            )
+
+            # If the original request was streaming, convert back to SSE format
+            if was_streaming:
+                log("Converting non-streaming response back to SSE format for OpenClaw")
+                sse_body = non_streaming_to_sse(transformed)
+                return Response(
+                    sse_body,
+                    status=200,
+                    content_type="text/event-stream",
+                    headers={
+                        "Cache-Control": "no-cache",
+                        "Connection": "keep-alive",
+                    }
+                )
+            else:
+                return Response(
+                    json.dumps(transformed),
+                    status=200,
+                    content_type="application/json"
+                )
         except (json.JSONDecodeError, Exception) as e:
             log(f"Failed to transform response: {e}")
             # Fall through to return original response
