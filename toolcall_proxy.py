@@ -38,12 +38,17 @@ LONG_CONTENT_CHARS = 420
 # the response-side text→tool_calls conversion used on the first turn.
 REWRITE_TOOL_RESULT_TURNS = True
 
+# Set True in dev to crash fast if role=tool leaks past rewrite (default: log only).
+STRICT_ASSERT_NO_TOOL_ROLE_IN_FOLLOWUP = False
+
 # Appended to system/developer on tool-result turns so the model answers in prose.
 TOOL_FOLLOWUP_SYSTEM_APPEND = (
     "\n\nAfter receiving a <tool_response>, always reply with a plain text summary "
     "of what was done and what the output shows. "
     "Do not invoke another tool unless the user explicitly requests it."
 )
+# Idempotency: must be an exact substring of TOOL_FOLLOWUP_SYSTEM_APPEND. If you
+# reword the append text, update this marker or duplicate appends will resume.
 _TOOL_FOLLOWUP_MARKER = "After receiving a <tool_response>"
 
 def log(msg):
@@ -150,10 +155,30 @@ def rewrite_messages_for_text_model(messages):
 
     return rewritten
 
+def verify_followup_outgoing_has_no_tool_messages(messages):
+    """
+    Upstream must not receive role=tool — leaks re-trigger empty/wrong responses.
+    Returns True if OK. Logs ERROR (and optionally asserts) if any tool message remains.
+    """
+    bad = [i for i, m in enumerate(messages) if isinstance(m, dict) and m.get("role") == "tool"]
+    if not bad:
+        return True
+    log(
+        "ERROR: follow-up request still contains role=tool at indices %s — "
+        "rewrite skipped an unknown message shape; fix rewrite_messages_for_text_model"
+        % bad
+    )
+    if STRICT_ASSERT_NO_TOOL_ROLE_IN_FOLLOWUP:
+        assert False, "tool role leaked into outgoing follow-up request"
+    return False
+
 def inject_tool_followup_system_prompt(messages):
     """
     Append the synthesis anchor to the first system or developer message.
     If there is none, prepend a system message. Idempotent per request.
+
+    For list-shaped content, only the first {type:text} block is patched (instruction
+    text is assumed to live there; leading image_url blocks are left unchanged).
     """
     if not messages:
         return
@@ -220,6 +245,7 @@ def maybe_rewrite_request_for_tool_followup(body_json):
     body_json = dict(body_json)
     body_json["messages"] = rewrite_messages_for_text_model(messages)
     inject_tool_followup_system_prompt(body_json["messages"])
+    verify_followup_outgoing_has_no_tool_messages(body_json["messages"])
     body_json.pop("tools", None)
     body_json.pop("tool_choice", None)
     log(
@@ -353,13 +379,17 @@ def transform_response(response_json, request_body=None, *, followup_text_only=F
         allow_loose = len(content) <= LONG_CONTENT_CHARS
         tool_calls = try_parse_tool_call(content, allow_loose_inline_json=allow_loose)
         if tool_calls and allowed_names is not None:
+            parsed_names = [tc["function"]["name"] for tc in tool_calls]
             tool_calls = [tc for tc in tool_calls if tc["function"]["name"] in allowed_names]
+            dropped = [n for n in parsed_names if n not in allowed_names]
+            if dropped:
+                log(
+                    "Allowlist dropped tool name(s) %s (allowed=%s) — "
+                    "leaving assistant content as plain text (hallucinated tool vs embedded JSON)"
+                    % (dropped, sorted(allowed_names))
+                )
             if not tool_calls:
                 tool_calls = None
-                log(
-                    "Parsed tool-like JSON but no names matched request tools; "
-                    "leaving as plain text (likely embedded example in prose)"
-                )
 
         if tool_calls:
             log(f"Converted text tool call(s) to native format: {[tc['function']['name'] for tc in tool_calls]}")
