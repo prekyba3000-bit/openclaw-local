@@ -38,7 +38,6 @@
               "supportsUsageInStreaming": true,
               "supportsTools": true,
               "supportsStrictMode": false,
-              "supportsSystemRole": true,
               "maxTokensField": "max_tokens",
               "thinkingFormat": "qwen-chat-template",
               "requiresToolResultName": false,
