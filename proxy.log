@@ -1,0 +1,188 @@
+[proxy] Tool-Call Proxy starting on http://127.0.0.1:5001
+[proxy] Upstream: https://router.huggingface.co/featherless-ai/v1
+[proxy] Point OpenClaw baseUrl to: http://127.0.0.1:5001/v1
+ * Serving Flask app 'toolcall_proxy'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5001
+Press CTRL+C to quit
+127.0.0.1 - - [04/Apr/2026 03:22:43] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [04/Apr/2026 03:30:05] "GET /v1 HTTP/1.1" 404 -
+127.0.0.1 - - [04/Apr/2026 03:30:06] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [04/Apr/2026 03:31:41] "GET /health HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Request includes 25 tool definition(s)
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=8)
+127.0.0.1 - - [04/Apr/2026 03:32:52] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] POST /v1/chat/completions
+[proxy] No tool calls detected in content (length=37)
+127.0.0.1 - - [04/Apr/2026 03:35:19] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] No tool calls detected in content (length=31)
+127.0.0.1 - - [04/Apr/2026 03:35:37] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=222)
+127.0.0.1 - - [04/Apr/2026 03:36:13] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Request includes 25 tool definition(s)
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] Converted text tool call(s) to native format: ['exec']
+[proxy] Response transformed successfully
+127.0.0.1 - - [04/Apr/2026 03:36:23] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/embeddings
+127.0.0.1 - - [04/Apr/2026 03:37:43] "POST /v1/embeddings HTTP/1.1" 400 -
+[proxy] POST /v1/embeddings
+127.0.0.1 - - [04/Apr/2026 03:38:12] "POST /v1/embeddings HTTP/1.1" 400 -
+[proxy] POST /v1/chat/completions
+[proxy] Request includes 25 tool definition(s)
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=8)
+127.0.0.1 - - [04/Apr/2026 03:48:38] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=222)
+127.0.0.1 - - [04/Apr/2026 03:49:28] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Request includes 25 tool definition(s)
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=8)
+127.0.0.1 - - [04/Apr/2026 03:49:32] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/embeddings
+127.0.0.1 - - [04/Apr/2026 03:51:35] "POST /v1/embeddings HTTP/1.1" 400 -
+[proxy] POST /v1/chat/completions
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=222)
+127.0.0.1 - - [04/Apr/2026 03:53:56] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Request includes 25 tool definition(s)
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=20)
+127.0.0.1 - - [04/Apr/2026 03:54:04] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=234)
+127.0.0.1 - - [04/Apr/2026 03:56:33] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Request includes 25 tool definition(s)
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=20)
+127.0.0.1 - - [04/Apr/2026 03:56:42] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=222)
+127.0.0.1 - - [04/Apr/2026 03:58:36] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Request includes 25 tool definition(s)
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] Converted text tool call(s) to native format: ['read', 'exec', 'gateway', 'sessions_send']
+[proxy] Response transformed successfully
+127.0.0.1 - - [04/Apr/2026 03:59:08] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=222)
+127.0.0.1 - - [04/Apr/2026 04:22:09] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Request includes 1 tool definition(s)
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] Converted text tool call(s) to native format: ['exec']
+[proxy] Response transformed successfully
+127.0.0.1 - - [04/Apr/2026 04:22:15] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Request includes 1 tool definition(s)
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=19)
+127.0.0.1 - - [04/Apr/2026 04:23:40] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Request includes 1 tool definition(s)
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=47)
+127.0.0.1 - - [04/Apr/2026 04:23:56] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] Tool-Call Proxy starting on http://127.0.0.1:5001
+[proxy] Upstream: https://router.huggingface.co/featherless-ai/v1
+[proxy] Point OpenClaw baseUrl to: http://127.0.0.1:5001/v1
+ * Serving Flask app 'toolcall_proxy'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5001
+Press CTRL+C to quit
+[proxy] POST /v1/chat/completions
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=222): '## Goal\n(none)\n\n## Constraints & Preferences\n- (none)\n\n## Progress\n### Done\n- [x] (none)\n\n### In Progress\n- [ ] (none)\n\n### Blocked\n- (none)\n\n## Key Decisions\n- (none)\n\n## Next Steps\n1. (none)\n\n## Cri'
+127.0.0.1 - - [04/Apr/2026 04:29:15] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Request includes 1 tool definition(s)
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=47): 'Hey. I just came online. Who am I? Who are you?'
+127.0.0.1 - - [04/Apr/2026 04:29:22] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Request includes 1 tool definition(s)
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=47): 'Hey. I just came online. Who am I? Who are you?'
+127.0.0.1 - - [04/Apr/2026 04:30:17] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=222): '## Goal\n(none)\n\n## Constraints & Preferences\n- (none)\n\n## Progress\n### Done\n- [x] (none)\n\n### In Progress\n- [ ] (none)\n\n### Blocked\n- (none)\n\n## Key Decisions\n- (none)\n\n## Next Steps\n1. (none)\n\n## Cri'
+127.0.0.1 - - [04/Apr/2026 04:36:31] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Request includes 1 tool definition(s)
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] Converted text tool call(s) to native format: ['exec']
+[proxy] Response transformed successfully
+127.0.0.1 - - [04/Apr/2026 04:36:37] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=234): '## Goal\n(none)\n\n## Constraints & Preferences\n- (none)\n\n## Progress\n### Done\n- [x] (none)\n\n### In Progress\n- [ ] (none)\n\n### Blocked\n- (none)\n\n## Key Decisions\n- **(none)**: (none)\n\n## Next Steps\n1. (n'
+127.0.0.1 - - [04/Apr/2026 04:36:51] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Request includes 1 tool definition(s)
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] Converted text tool call(s) to native format: ['exec']
+[proxy] Response transformed successfully
+127.0.0.1 - - [04/Apr/2026 04:36:55] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=234): '## Goal\n(none)\n\n## Constraints & Preferences\n- (none)\n\n## Progress\n### Done\n- [x] (none)\n\n### In Progress\n- [ ] (none)\n\n### Blocked\n- (none)\n\n## Key Decisions\n- **(none)**: (none)\n\n## Next Steps\n1. (n'
+127.0.0.1 - - [04/Apr/2026 04:37:05] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Request includes 1 tool definition(s)
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] Converted text tool call(s) to native format: ['exec']
+[proxy] Response transformed successfully
+127.0.0.1 - - [04/Apr/2026 04:37:09] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+127.0.0.1 - - [04/Apr/2026 04:41:17] "POST /v1/chat/completions HTTP/1.1" 404 -
+[proxy] POST /v1/chat/completions
+[proxy] Request includes 1 tool definition(s)
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+127.0.0.1 - - [04/Apr/2026 04:41:18] "POST /v1/chat/completions HTTP/1.1" 404 -
+[proxy] POST /v1/chat/completions
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=234): '## Goal\n(none)\n\n## Constraints & Preferences\n- (none)\n\n## Progress\n### Done\n- [x] (none)\n\n### In Progress\n- [ ] (none)\n\n### Blocked\n- (none)\n\n## Key Decisions\n- **(none)**: (none)\n\n## Next Steps\n1. (n'
+127.0.0.1 - - [04/Apr/2026 04:42:45] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Request includes 1 tool definition(s)
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=68): '[[reply_to_current]] Hey. I just came online. Who am I? Who are you?'
+127.0.0.1 - - [04/Apr/2026 04:42:48] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=222): '## Goal\n(none)\n\n## Constraints & Preferences\n- (none)\n\n## Progress\n### Done\n- [x] (none)\n\n### In Progress\n- [ ] (none)\n\n### Blocked\n- (none)\n\n## Key Decisions\n- (none)\n\n## Next Steps\n1. (none)\n\n## Cri'
+127.0.0.1 - - [04/Apr/2026 04:43:15] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Request includes 1 tool definition(s)
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=29): '[[reply_to_current]] NO_REPLY'
+127.0.0.1 - - [04/Apr/2026 04:43:17] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] No tool calls detected in content (length=222): '## Goal\n(none)\n\n## Constraints & Preferences\n- (none)\n\n## Progress\n### Done\n- [x] (none)\n\n### In Progress\n- [ ] (none)\n\n### Blocked\n- (none)\n\n## Key Decisions\n- (none)\n\n## Next Steps\n1. (none)\n\n## Cri'
+127.0.0.1 - - [04/Apr/2026 04:46:37] "POST /v1/chat/completions HTTP/1.1" 200 -
+[proxy] POST /v1/chat/completions
+[proxy] Request includes 1 tool definition(s)
+[proxy] Streaming detected - converting to non-streaming for tool call interception
+[proxy] Converted text tool call(s) to native format: ['exec']
+[proxy] Response transformed successfully
+127.0.0.1 - - [04/Apr/2026 04:46:39] "POST /v1/chat/completions HTTP/1.1" 200 -

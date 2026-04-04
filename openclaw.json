@@ -1,0 +1,134 @@
+{
+  "meta": {
+    "lastTouchedVersion": "2026.3.28",
+    "lastTouchedAt": "2026-04-03T22:43:17.723Z"
+  },
+  "wizard": {
+    "lastRunAt": "2026-04-03T22:43:17.715Z",
+    "lastRunVersion": "2026.3.28",
+    "lastRunCommand": "doctor",
+    "lastRunMode": "local"
+  },
+  "models": {
+    "providers": {
+      "openai": {
+        "baseUrl": "http://127.0.0.1:5001/v1",
+        "apiKey": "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",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "huihui-ai/Qwen2.5-Coder-32B-Instruct-abliterated",
+            "name": "Qwen 2.5 Coder 32B Abliterated",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 16384,
+            "maxTokens": 4096,
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "supportsTools": true,
+              "supportsStrictMode": false,
+              "maxTokensField": "max_tokens",
+              "thinkingFormat": "qwen-chat-template",
+              "requiresToolResultName": false,
+              "requiresAssistantAfterToolResult": false,
+              "requiresThinkingAsText": false
+            }
+          }
+        ]
+      }
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": "openai/huihui-ai/Qwen2.5-Coder-32B-Instruct-abliterated",
+      "models": {
+        "huihui-ai/Qwen2.5-Coder-32B-Instruct-abliterated": {
+          "params": {
+            "temperature": 1,
+            "top_p": 1,
+            "repetition_penalty": 1,
+            "tool_choice": "auto",
+            "parallel_tool_calls": false
+          }
+        }
+      },
+      "workspace": ".",
+      "bootstrapMaxChars": 6000,
+      "bootstrapTotalMaxChars": 16000,
+      "thinkingDefault": "minimal",
+      "heartbeat": {
+        "every": "60m"
+      },
+      "sandbox": {
+        "mode": "off"
+      }
+    },
+    "list": [
+      {
+        "id": "main",
+        "default": true,
+        "name": "Julio (local)",
+        "tools": {
+          "elevated": {
+            "enabled": true
+          }
+        }
+      },
+      {
+        "id": "carlos",
+        "name": "Carlos (remote)",
+        "workspace": "agents/carlos",
+        "sandbox": {
+          "mode": "off",
+          "backend": "ssh",
+          "ssh": {
+            "target": "root@10.42.0.235",
+            "identityFile": "~/.ssh/id_ed25519"
+          }
+        },
+        "tools": {
+          "elevated": {
+            "enabled": true
+          }
+        }
+      }
+    ]
+  },
+  "tools": {
+    "profile": "minimal",
+    "allow": [
+      "exec",
+      "read",
+      "write"
+    ],
+    "exec": {
+      "host": "gateway",
+      "security": "full",
+      "ask": "off"
+    }
+  },
+  "commands": {
+    "native": "auto",
+    "nativeSkills": "auto",
+    "restart": true,
+    "ownerDisplay": "raw"
+  },
+  "gateway": {
+    "mode": "local",
+    "auth": {
+      "mode": "token",
+      "token": "604c532266672df660a33da728b688edb635a0e330333bf2"
+    }
+  }
+}

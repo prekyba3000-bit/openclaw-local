@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "lastTouchedVersion": "2026.3.28",
+    "lastTouchedAt": "2026-04-03T20:17:54.493Z"
+  },
+  "wizard": {
+    "lastRunAt": "2026-04-03T20:17:54.473Z",
+    "lastRunVersion": "2026.3.28",
+    "lastRunCommand": "doctor",
+    "lastRunMode": "local"
+  },
+  "models": {
+    "providers": {
+      "openai": {
+        "baseUrl": "https://router.huggingface.co/featherless-ai/v1",
+        "apiKey": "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",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "huihui-ai/Qwen2.5-Coder-32B-Instruct-abliterated",
+            "name": "Qwen 2.5 Coder 32B Abliterated",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 32768,
+            "maxTokens": 4096,
+            "compat": {
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "supportsStrictMode": false,
+              "maxTokensField": "max_tokens",
+              "thinkingFormat": "qwen-chat-template",
+              "requiresToolResultName": false,
+              "requiresAssistantAfterToolResult": false,
+              "requiresThinkingAsText": false
+            }
+          }
+        ]
+      }
+    }
+  },
+  "tools": {
+    "allow": [
+      "*"
+    ]
+  },
+  "agents": {
+    "defaults": {
+      "model": "openai/huihui-ai/Qwen2.5-Coder-32B-Instruct-abliterated",
+      "models": {
+        "huihui-ai/Qwen2.5-Coder-32B-Instruct-abliterated": {
+          "params": {
+            "temperature": 0.1,
+            "top_p": 0.95,
+            "repetition_penalty": 1
+          }
+        }
+      },
+      "workspace": ".",
+      "sandbox": {
+        "mode": "off",
+        "backend": "docker",
+        "workspaceAccess": "rw"
+      }
+    }
+  },
+  "commands": {
+    "native": "auto",
+    "nativeSkills": "auto",
+    "restart": true,
+    "ownerDisplay": "raw"
+  },
+  "gateway": {
+    "mode": "local",
+    "auth": {
+      "mode": "token",
+      "token": "604c532266672df660a33da728b688edb635a0e330333bf2"
+    }
+  }
+}

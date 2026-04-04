@@ -1,0 +1,54 @@
+{
+  "models": {
+    "providers": {
+      "openai": {
+        "baseUrl": "${OPENAI_BASE_URL}",
+        "apiKey": "${OPENAI_API_KEY}",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "SII-Liu-jn/Qwen2.5-Coder-32B-Instruct-abliterated",
+            "name": "Qwen 2.5 Coder 32B Abliterated",
+            "reasoning": true,
+            "input": ["text"],
+            "contextWindow": 32768,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "compat": {
+              "thinkingFormat": "qwen-chat-template",
+              "supportsStore": false,
+              "supportsDeveloperRole": false,
+              "supportsReasoningEffort": false,
+              "supportsUsageInStreaming": true,
+              "supportsStrictMode": false,
+              "maxTokensField": "max_tokens",
+              "requiresToolResultName": false,
+              "requiresAssistantAfterToolResult": false,
+              "requiresThinkingAsText": false
+            }
+          }
+        ]
+      }
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": "openai/SII-Liu-jn/Qwen2.5-Coder-32B-Instruct-abliterated",
+      "workspace": ".",
+      "models": {
+        "SII-Liu-jn/Qwen2.5-Coder-32B-Instruct-abliterated": {
+          "params": {
+            "temperature": 0.1,
+            "top_p": 0.95,
+            "repetition_penalty": 1.0
+          }
+        }
+      }
+    }
+  }
+}
