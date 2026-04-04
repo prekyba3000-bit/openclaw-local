@@ -8,12 +8,15 @@ calls in the response into OpenAI-style tool_calls. On tool-result follow-up
 turns, rewrites messages to text-native shape, strips tools, appends a short
 system prompt to answer in plain text, and skips response-side text→tool conversion.
 
+Baseline for regressions: tag `proxy-hardened-v1` → `git diff proxy-hardened-v1 -- toolcall_proxy.py`
+
 Usage:
     python3 toolcall_proxy.py
     # Listens on http://127.0.0.1:5001
     # Point OpenClaw baseUrl to http://127.0.0.1:5001/v1
 """
 
+import difflib
 import json
 import re
 import uuid
@@ -51,9 +54,26 @@ TOOL_FOLLOWUP_SYSTEM_APPEND = (
 # reword the append text, update this marker or duplicate appends will resume.
 _TOOL_FOLLOWUP_MARKER = "After receiving a <tool_response>"
 
+# If a dropped parsed tool name has this similarity or higher to some allowed name,
+# log it as a possible hallucinated tool (vs innocuous JSON in prose).
+CLOSE_TOOL_NAME_RATIO = 0.55
+
 def log(msg):
     if DEBUG:
         print(f"[proxy] {msg}", file=sys.stderr, flush=True)
+
+def closest_allowed_tool_similarity(dropped: str, allowed_names: set) -> tuple:
+    """Return (nearest_allowed_name_or_None, ratio 0..1)."""
+    if not dropped or not allowed_names:
+        return None, 0.0
+    best_name = None
+    best_r = 0.0
+    for a in allowed_names:
+        r = difflib.SequenceMatcher(None, dropped, a).ratio()
+        if r > best_r:
+            best_r = r
+            best_name = a
+    return best_name, best_r
 
 def allowed_tool_names_from_request(body_json):
     """tools[].function.name from the OpenAI request; None if not present."""
@@ -143,10 +163,17 @@ def rewrite_messages_for_text_model(messages):
                 tool_texts.append(_tool_message_content_to_text(tm))
                 i += 1
             blocks = "\n\n".join(f"<tool_response>\n{t}\n</tool_response>" for t in tool_texts)
-            blocks += (
-                "\n\nNow summarize the tool result(s) above in plain text for the user. "
-                "Do not invoke another tool unless the user explicitly asks for more actions."
-            )
+            if len(tool_texts) <= 1:
+                blocks += (
+                    "\n\nNow summarize the tool result above in plain text for the user. "
+                    "Do not invoke another tool unless the user explicitly asks for more actions."
+                )
+            else:
+                blocks += (
+                    "\n\nThe blocks above are separate tool outputs (in order). "
+                    "Summarize what each step produced and how they fit together, in plain text for the user. "
+                    "Do not invoke another tool unless the user explicitly asks for more actions."
+                )
             rewritten.append({"role": "user", "content": blocks})
             continue
 
@@ -246,6 +273,12 @@ def maybe_rewrite_request_for_tool_followup(body_json):
     body_json["messages"] = rewrite_messages_for_text_model(messages)
     inject_tool_followup_system_prompt(body_json["messages"])
     verify_followup_outgoing_has_no_tool_messages(body_json["messages"])
+    out_msgs = body_json["messages"]
+    payload_len = len(json.dumps(out_msgs, ensure_ascii=False))
+    log(
+        "Follow-up request: messages JSON length %d chars (~%.1f KiB), message_count=%d"
+        % (payload_len, payload_len / 1024.0, len(out_msgs))
+    )
     body_json.pop("tools", None)
     body_json.pop("tool_choice", None)
     log(
@@ -382,12 +415,20 @@ def transform_response(response_json, request_body=None, *, followup_text_only=F
             parsed_names = [tc["function"]["name"] for tc in tool_calls]
             tool_calls = [tc for tc in tool_calls if tc["function"]["name"] in allowed_names]
             dropped = [n for n in parsed_names if n not in allowed_names]
-            if dropped:
-                log(
-                    "Allowlist dropped tool name(s) %s (allowed=%s) — "
-                    "leaving assistant content as plain text (hallucinated tool vs embedded JSON)"
-                    % (dropped, sorted(allowed_names))
-                )
+            for name in dropped:
+                nearest, ratio = closest_allowed_tool_similarity(name, allowed_names)
+                if nearest is not None and ratio >= CLOSE_TOOL_NAME_RATIO:
+                    log(
+                        "Allowlist drop [close-match]: parsed name=%r nearest_allowed=%r similarity=%.2f — "
+                        "possible hallucinated tool; leaving content as plain text"
+                        % (name, nearest, ratio)
+                    )
+                else:
+                    log(
+                        "Allowlist drop [unrelated]: parsed name=%r best_allowed=%r similarity=%.2f (allowed=%s) — "
+                        "likely embedded JSON in prose"
+                        % (name, nearest, ratio, sorted(allowed_names))
+                    )
             if not tool_calls:
                 tool_calls = None
 
